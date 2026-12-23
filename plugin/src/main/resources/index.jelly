@@ -1,0 +1,5 @@
+<?jelly escape-by-default='true'?>
+<div>
+    Federates Huawei Cloud Stack (HCS) Cloud Secret Management Service (CSMS) secrets into Jenkins
+    — a read-only, tag-driven credentials provider modelled on the AWS Secrets Manager credentials provider.
+</div>

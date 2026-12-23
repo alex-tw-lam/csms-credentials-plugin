@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.hcs.csms</groupId>
+    <artifactId>csms-credentials-plugin</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>CSMS Credentials Plugin (parent)</name>
+    <description>Federate Huawei Cloud Stack CSMS secrets into Jenkins. Multi-module: csms-core (plain Java client), csms-cli (standalone smoke-test tool), plugin (Jenkins adapter).</description>
+    <url>https://github.com/alex-tw-lam/csms-credentials-plugin</url>
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <id>alex-tw-lam</id>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:https://github.com/alex-tw-lam/csms-credentials-plugin.git</connection>
+        <developerConnection>scm:git:git@github.com:alex-tw-lam/csms-credentials-plugin.git</developerConnection>
+        <url>https://github.com/alex-tw-lam/csms-credentials-plugin</url>
+    </scm>
+
+    <modules>
+        <module>csms-core</module>
+        <module>csms-cli</module>
+        <module>plugin</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>17</maven.compiler.release>
+
+        <!-- Verified on Maven Central 2026-12-23; CSMS v1 models are wire-compatible with HCS 8.6.1 (DEW 1.4.0.SPC010, EDOC1100565650) -->
+        <huaweicloud.sdk.version>3.1.227</huaweicloud.sdk.version>
+        <wiremock.version>3.13.3</wiremock.version>
+        <junit.version>5.14.5</junit.version>
+    </properties>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

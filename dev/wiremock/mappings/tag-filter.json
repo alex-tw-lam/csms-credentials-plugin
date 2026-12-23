@@ -1,0 +1,23 @@
+{
+  "name": "tag-filter",
+  "request": {"method": "POST", "urlPath": "/v1/test-project/csms/resource_instances/action"},
+  "response": {
+    "status": 200,
+    "headers": {"Content-Type": "application/json"},
+    "jsonBody": {
+      "resources": [
+        {
+          "resource_id": "id-a",
+          "resource_name": "alpha",
+          "resource_detail": {"id": "id-a", "name": "alpha", "state": "ENABLED", "description": "first"},
+          "tags": [
+            {"key": "jenkins:credentials:type", "value": "usernamePassword"},
+            {"key": "jenkins:credentials:username", "value": "admin"}
+          ],
+          "sys_tags": []
+        }
+      ],
+      "total_count": 1
+    }
+  }
+}
