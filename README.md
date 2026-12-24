@@ -52,7 +52,7 @@ java -jar ~/.m2/repository/org/wiremock/wiremock-standalone/3.13.3/wiremock-stan
 
 ## Jenkins usage
 
-1. Install the plugin from the Jenkins plugin manager (or, before it is hosted on plugins.jenkins.io, build `target/csms-credentials.hpi` — it bundles the Huawei SDK and is self-contained).
+1. Install the plugin from the Jenkins plugin manager (Manage Jenkins → Plugins).
 2. Manage Jenkins → Configure System → **Huawei Cloud Stack CSMS**: endpoint, project id, AK/SK, list-cache TTL, optional prefix stripping, optional TLS skip (internal CA).
 3. Pipelines resolve through standard bindings:
 
