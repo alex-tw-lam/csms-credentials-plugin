@@ -4,13 +4,13 @@ Federate [Huawei Cloud Stack (HCS)](https://support.huawei.com/enterprise/en/doc
 
 Verified against **HCS 8.6.1** (DEW 1.4.0.SPC010, API reference chapter of EDOC1100565650): the Huawei SDK `csms.v1` models match all 29 documented HCS CSMS operations exactly, so the SDK is used as-is with a custom endpoint.
 
-## Modules
+## Layout (all bundled in one .hpi)
 
 ```
-csms-core/   Plain-Java client over the CSMS v1 API. Zero Jenkins deps. WireMock-tested.
-csms-cli/    Standalone smoke-test tool (fat jar). Point it at WireMock while developing,
-             or at your real HCS endpoint to validate the environment — no Jenkins involved.
-plugin/      The Jenkins plugin (.hpi). Thin adapter: CredentialsProvider SPI + thin factories.
+src/main/java/io/hcs/csms/core/     Plain-Java client over the CSMS v1 API. Zero Jenkins deps.
+src/main/java/io/jenkins/plugins/credentials/csms/   The Jenkins adapter: CredentialsProvider
+                                    SPI + thin credential factories.
+src/test/java/io/hcs/csms/core/     WireMock tests for the client — run without any Jenkins.
 ```
 
 ## How it works (two-phase, like the AWS provider)
@@ -35,47 +35,24 @@ Credential ID = secret name (with an optional "Remove Name Prefix" setting, e.g.
 
 ## Local testing without Jenkins
 
-That is the point of `csms-cli`:
+The WireMock test suite runs the whole client stack — pagination, tag discovery, latest-version
+reads, AK/SK signing, caching, error wrapping — against canned HCS 8.6.1 API shapes, with no
+Jenkins involved:
 
 ```bash
-# 1. Build (JDK 17 required for the plugin module — see Build notes)
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 mvn -B package
+# 1. Build & test (any recent JDK; see Build notes)
+mvn -B verify
 
-# 2. Smoke test against a fake CSMS (WireMock mappings in dev/wiremock/)
+# The suite also drives a live WireMock server from dev/wiremock/ if you want to
+# eyeball raw HTTP exchanges:
 java -jar ~/.m2/repository/org/wiremock/wiremock-standalone/3.13.3/wiremock-standalone-3.13.3.jar \
      --root-dir dev/wiremock --port 18080 &
-
-java -jar csms-cli/target/csms-cli.jar verify-all \
-     --endpoint http://localhost:18080 --project-id test-project --ak AKTEST --sk SKTEST
-# [PASS] list-secrets ...
-# [PASS] tag-filter ...
-# [PASS] read-latest ...
-# SUMMARY: 3/3 passed
-
-# 3. Then, against your real HCS 8.6.1 endpoint (from the install parameter file /
-#    ManageOne maintenance portal):
-java -jar csms-cli/target/csms-cli.jar verify-all \
-     --endpoint https://csms-scc-apig.<region0_id>.<external_global_domain_name> \
-     --project-id <project-id> --ak <AK> --sk <SK> [--insecure] [--iam-endpoint <iam-url>]
+# then inspect stubs/requests at http://localhost:18080/__admin
 ```
-
-Subcommands:
-
-| Command | What it proves |
-|---|---|
-| `projects` | ManageOne IAM `GET /v3/projects` works with your AK/SK (gives you the `project-id`), or get it from ManageOne → My Settings → Resource Spaces |
-| `list` | `ListSecrets` + AK/SK signing against your APIG |
-| `tag-filter [--tag k=v1,v2]` | the tag discovery API (the one the plugin lists through) |
-| `latest <name>` | payload shape of the latest version — **prints the plaintext value**, mind your terminal history |
-| `verify-all` | all of the above in one green-light report |
-
-Env fallbacks: `CSMS_ENDPOINT`, `CSMS_PROJECT_ID`, `CSMS_AK`, `CSMS_SK`, `CSMS_IAM_ENDPOINT`.
-
-Run these three before installing the plugin — if `verify-all` is green against your HCS endpoint, the plugin will work.
 
 ## Jenkins usage
 
-1. Install `plugin/target/csms-credentials.hpi` (bundles csms-core + Huawei SDK, self-contained).
+1. Install the plugin from the Jenkins plugin manager (or, before it is hosted on plugins.jenkins.io, build `target/csms-credentials.hpi` — it bundles the Huawei SDK and is self-contained).
 2. Manage Jenkins → Configure System → **Huawei Cloud Stack CSMS**: endpoint, project id, AK/SK, list-cache TTL, optional prefix stripping, optional TLS skip (internal CA).
 3. Pipelines resolve through standard bindings:
 
@@ -114,10 +91,9 @@ The SDK names two operations the opposite of what you might guess from the HCS d
 
 ## Build notes
 
-- `mvn -B package` builds all three modules.
-- The **plugin module must be built under JDK 17** (the baseline's Java). On newer JDKs (e.g. 27) the Jenkins parent's `license` goal dies with `Unsupported class file major version` from its embedded Groovy. csms-core/csms-cli are happy on any recent JDK.
-- Jenkins baseline 2.452, `io.jenkins.tools.bom:bom-2.452.x`, Huawei SDK 3.1.227.
-- Tests: csms-core 16 (WireMock: pagination, tag filter, latest read, empty secret, error wrapping, signing headers, client cache, memoization), plugin 13 (factory selection + the parent's `InjectedTest`, which boots the plugin in an embedded Jenkins).
+- `mvn -B verify` builds and tests everything.
+- Huawei SDK 3.1.227, Jenkins baseline per `jenkins.baseline` in the pom.
+- Tests: ~60 WireMock tests for the CSMS client (pagination, tag filter, latest read, empty secret, error wrapping, signing headers, client cache, memoization) plus the credential factory suite and the Jenkins parent's `InjectedTest`, which boots the plugin in an embedded Jenkins.
 
 ## v0.1 limitations (by design, from the feasibility study)
 

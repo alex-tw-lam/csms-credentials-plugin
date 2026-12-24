@@ -113,7 +113,7 @@ pip install --user --break-system-packages allpairspy
 python3 tools/pairwise.py '<factors-json>'          # 重生成任何一個 array
 
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 mvn -pl csms-core -am test jacoco:report
-# plugin 模組：mvn -pl plugin -am test jacoco:report（只解讀 factory 相關 class）
+# 成個 repo 而家係單模組：mvn test jacoco:report（coverage 一次過睇晒 io.hcs 同 io.jenkins package）
 # 報告：csms-core/target/site/jacoco/index.html、jacoco.csv
 ```
 

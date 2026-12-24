@@ -1,57 +1,220 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
-    <modelVersion>4.0.0</modelVersion>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
 
-    <groupId>io.hcs.csms</groupId>
-    <artifactId>csms-credentials-plugin</artifactId>
-    <version>0.1.0</version>
-    <packaging>pom</packaging>
+  <parent>
+    <groupId>org.jenkins-ci.plugins</groupId>
+    <artifactId>plugin</artifactId>
+    <version>6.2250.va_d01d559a_209</version>
+    <relativePath />
+  </parent>
 
-    <name>CSMS Credentials Plugin (parent)</name>
-    <description>Federate Huawei Cloud Stack CSMS secrets into Jenkins. Multi-module: csms-core (plain Java client), csms-cli (standalone smoke-test tool), plugin (Jenkins adapter).</description>
-    <url>https://github.com/alex-tw-lam/csms-credentials-plugin</url>
-    <licenses>
-        <license>
-            <name>MIT License</name>
-            <url>https://opensource.org/licenses/MIT</url>
-        </license>
-    </licenses>
-    <developers>
-        <developer>
-            <id>alex-tw-lam</id>
-        </developer>
-    </developers>
-    <scm>
-        <connection>scm:git:https://github.com/alex-tw-lam/csms-credentials-plugin.git</connection>
-        <developerConnection>scm:git:git@github.com:alex-tw-lam/csms-credentials-plugin.git</developerConnection>
-        <url>https://github.com/alex-tw-lam/csms-credentials-plugin</url>
-    </scm>
+  <groupId>io.jenkins.plugins</groupId>
+  <artifactId>csms-credentials</artifactId>
+  <version>${changelist}</version>
+  <packaging>hpi</packaging>
 
-    <modules>
-        <module>csms-core</module>
-        <module>csms-cli</module>
-        <module>plugin</module>
-    </modules>
+  <name>Huawei Cloud Stack CSMS Credentials</name>
+  <description>Federates Huawei Cloud Stack (HCS) Cloud Secret Management Service (CSMS) secrets into Jenkins — a read-only, tag-driven credentials provider modelled on the AWS Secrets Manager credentials provider.</description>
+  <url>https://github.com/jenkinsci/${project.artifactId}-plugin</url>
 
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>17</maven.compiler.release>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/license/mit/</url>
+    </license>
+  </licenses>
 
-        <!-- Verified on Maven Central 2026-12-23; CSMS v1 models are wire-compatible with HCS 8.6.1 (DEW 1.4.0.SPC010, EDOC1100565650) -->
-        <huaweicloud.sdk.version>3.1.227</huaweicloud.sdk.version>
-        <wiremock.version>3.13.3</wiremock.version>
-        <junit.version>5.14.5</junit.version>
-    </properties>
+  <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
+    <connection>scm:git:https://github.com/${gitHubRepo}</connection>
+    <developerConnection>scm:git:git@github.com:${gitHubRepo}.git</developerConnection>
+    <tag>${scmTag}</tag>
+    <url>https://github.com/${gitHubRepo}</url>
+  </scm>
 
-    <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-surefire-plugin</artifactId>
-                    <version>3.5.2</version>
-                </plugin>
-            </plugins>
-        </pluginManagement>
-    </build>
+  <!-- single module: the .hpi bundles everything (the io.hcs.csms.* client is in-source) -->
+
+  <properties>
+    <changelist>999999-SNAPSHOT</changelist>
+
+    <!-- https://www.jenkins.io/doc/developer/plugin-development/choosing-jenkins-baseline/ -->
+    <jenkins.baseline>2.568</jenkins.baseline>
+    <jenkins.version>${jenkins.baseline}.3</jenkins.version>
+    <gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo>
+
+    <!-- verified 2026-12: CSMS v1 models are wire-compatible with HCS 8.6.1
+             (DEW 1.4.0.SPC010, EDOC1100565650) -->
+    <huaweicloud.sdk.version>3.1.227</huaweicloud.sdk.version>
+
+    <!-- third-party libraries bundled inside the .hpi on purpose (strict mode,
+             must match the hpi plugin's sorted comparison order) -->
+    <hpi.bundledArtifacts>huaweicloud-sdk-core,huaweicloud-sdk-csms,kotlin-stdlib,okhttp-jvm,okio-jvm</hpi.bundledArtifacts>
+
+    <spotless.check.skip>false</spotless.check.skip>
+    <ban-junit4-imports.skip>false</ban-junit4-imports.skip>
+    <ban-deprecated-stapler.skip>false</ban-deprecated-stapler.skip>
+    <ban-commons-lang-2.skip>false</ban-commons-lang-2.skip>
+    <hpi.strictBundledArtifacts>true</hpi.strictBundledArtifacts>
+    <banObsoleteDependencyOverrides.skip>false</banObsoleteDependencyOverrides.skip>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <!-- Pick up common dependencies for the selected LTS line: https://github.com/jenkinsci/bom#usage -->
+        <groupId>io.jenkins.tools.bom</groupId>
+        <artifactId>bom-${jenkins.baseline}.x</artifactId>
+        <version>7312.v55b_41644b_77d</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- The CSMS client (pagination, tag-filter discovery, latest-version reads, caching)
+             lives in this module under io.hcs.csms.* — zero Jenkins dependencies there.
+             Jackson, snakeyaml, SLF4J and BouncyCastle are provided by Jenkins core,
+             so they are excluded instead of bundled. -->
+    <dependency>
+      <groupId>com.huaweicloud.sdk</groupId>
+      <artifactId>huaweicloud-sdk-core</artifactId>
+      <version>${huaweicloud.sdk.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>com.fasterxml.jackson.core</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>com.fasterxml.jackson.datatype</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+        <exclusion>
+          <!-- compile-only, pulled by kotlin-stdlib -->
+          <groupId>org.jetbrains</groupId>
+          <artifactId>annotations</artifactId>
+        </exclusion>
+        <exclusion>
+          <!-- Huawei's BouncyCastle fork (org.openeuler), only needed for
+                         certificate/PEM auth flows; AK/SK signing never touches it -->
+          <groupId>org.openeuler</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.slf4j</groupId>
+          <artifactId>slf4j-api</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.yaml</groupId>
+          <artifactId>snakeyaml</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.huaweicloud.sdk</groupId>
+      <artifactId>huaweicloud-sdk-csms</artifactId>
+      <version>${huaweicloud.sdk.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.jenkins-ci.plugins</groupId>
+      <artifactId>credentials</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.jenkins-ci.plugins</groupId>
+      <artifactId>plain-credentials</artifactId>
+    </dependency>
+
+    <!-- The WireMock tests drive the CSMS client without any Jenkins, so the
+             serialization stack must be on the test classpath. At plugin runtime
+             Jenkins core provides these, hence test scope here (and the
+             exclusions above keep them out of the bundled .hpi). -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-annotations</artifactId>
+      <version>2.15.4</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-core</artifactId>
+      <version>2.15.4</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.15.4</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jdk8</artifactId>
+      <version>2.15.4</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+      <version>2.15.4</version>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.14.5</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.17</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.wiremock</groupId>
+      <artifactId>wiremock-standalone</artifactId>
+      <version>3.13.3</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <repositories>
+    <repository>
+      <id>repo.jenkins-ci.org</id>
+      <url>https://repo.jenkins-ci.org/public/</url>
+    </repository>
+  </repositories>
+
+  <pluginRepositories>
+    <pluginRepository>
+      <id>repo.jenkins-ci.org</id>
+      <url>https://repo.jenkins-ci.org/public/</url>
+    </pluginRepository>
+  </pluginRepositories>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.12</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <goals>
+              <goal>report</goal>
+            </goals>
+            <phase>test</phase>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
